@@ -1169,8 +1169,20 @@ $('#albumList').addEventListener('click', (e) => {
 function openSet() {
   musicUI(); $('#sSfx').checked = S.set.sfx; $('#sSpeed').value = String(S.set.speed || 1);
   $('#devInfo').textContent = `目前：出生後 ${seasonsF().toFixed(2)} 季（${STAGE_NAME[stage()]}），聰明 ${Math.round(S.smart)}，關愛 ${Math.round(S.love)}`;
+  $('#devBox').hidden = localStorage.getItem('hmz-dev') !== '1';   // 開發者選項預設藏起來
   $('#pSet').hidden = false;
 }
+// 連點「設定」標題 7 下：開啟／關閉開發者選項（只記在這台裝置）
+let devTaps = 0, devTapT = 0;
+$('#setTitle').addEventListener('click', () => {
+  devTaps = Date.now() - devTapT < 800 ? devTaps + 1 : 1; devTapT = Date.now();
+  if (devTaps < 7) return;
+  devTaps = 0;
+  const on = localStorage.getItem('hmz-dev') !== '1';
+  localStorage.setItem('hmz-dev', on ? '1' : '0');
+  $('#devBox').hidden = !on;
+  toast(on ? '開發者選項已開啟' : '開發者選項已關閉');
+});
 $('#sMusic').onchange = (e) => { setMusicOn(e.target.checked); };
 $('#sVol').oninput = (e) => { setVol(Number(e.target.value)); };
 // 右上角喇叭：點一下打開音量小窗（靜音＋音量拉桿）

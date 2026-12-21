@@ -361,7 +361,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <div id="quizArt" style="display:flex;gap:4px;flex-wrap:wrap;margin:8px 0"></div>
     <div class="album" id="quizOpts"></div>
   </div></div>
-  <div class="panel" id="pSet" hidden><div class="sheet"><div class="sheet-head"><div><h2>設定</h2></div><button class="close" data-close="pSet">×</button></div>
+  <div class="panel" id="pSet" hidden><div class="sheet"><div class="sheet-head"><div><h2 id="setTitle">設定</h2></div><button class="close" data-close="pSet">×</button></div>
     <div class="set">
       <div class="setrow">名字和稱呼 <button class="btn sec" id="btnRename">修改</button></div>
       <label>背景音樂 <input type="checkbox" id="sMusic" checked></label>
@@ -369,6 +369,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       <label>音效 <input type="checkbox" id="sSfx" checked></label>
       <div class="setrow" id="installRow" hidden>安裝成桌面 App <button class="btn" id="btnInstall">安裝</button></div>
       <p class="note">手機：用瀏覽器開啟後選「加入主畫面」。<br>存檔會自動保存在這台裝置上；登入 Claude 時也會同步到雲端。</p>
+      <div id="devBox" hidden style="display:contents">
       <h3>開發者選項（測試用）</h3>
       <label>成長速度 <select id="sSpeed"><option value="1">正常（1 週＝1 季）</option><option value="7">快（1 天＝1 季）</option><option value="168">很快（1 小時＝1 季）</option><option value="10080">超快（1 分鐘＝1 季）</option></select></label>
       <div class="dev">
@@ -385,6 +386,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
       </div>
       <div class="setrow">試聽音效 <select id="sfxPick"></select> <button class="btn sec" id="sfxPlay">播放</button></div>
       <p class="note" id="devInfo"></p>
+      </div>
       <button class="btn sec" id="btnReset" style="align-self:flex-start">重新開始遊戲</button>
     </div>
   </div></div>
@@ -395,12 +397,12 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <div id="banner" hidden><div class="b"><div class="pic"></div><h2></h2><p></p><div class="bbtns"></div></div></div>
   <div id="start"><div class="bg"></div><div class="card2"><div class="pic"></div><h1><small class="en">A Place to Belong</small>有你的地方</h1><p class="tap">點一下開始</p></div></div>
 </div>
-<script src="js/art.js?v=20261221zc"></script>
-<script src="js/scene.js?v=20261221zc"></script>
-<script src="js/audio.js?v=20261221zc"></script>
-<script src="js/story.js?v=20261221zc"></script>
-<script src="js/games.js?v=20261221zc"></script>
-<script src="js/main.js?v=20261221zc"></script>
-<script src="js/pwa.js?v=20261221zc"></script>
+<script src="js/art.js?v=20261221zd"></script>
+<script src="js/scene.js?v=20261221zd"></script>
+<script src="js/audio.js?v=20261221zd"></script>
+<script src="js/story.js?v=20261221zd"></script>
+<script src="js/games.js?v=20261221zd"></script>
+<script src="js/main.js?v=20261221zd"></script>
+<script src="js/pwa.js?v=20261221zd"></script>
 </body>
 </html>
