@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "A Place to Belong — 有你的地方",
+  "short_name": "有你的地方",
+  "description": "陪一隻小日本獼猴在四季的猴山慢慢長大、交朋友、成家的療癒養成遊戲。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffd9b8",
+  "theme_color": "#ffb88a",
+  "lang": "zh-Hant",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

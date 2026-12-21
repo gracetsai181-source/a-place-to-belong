@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>A Place to Belong — 有你的地方</title>
+<meta name="claude:search" content="一款養成小日本獼猴「猴丸子」的可愛手機遊戲。玩家用拖曳果子餵食、搓泡泡洗澡、撫摸、長按給勇氣，並玩接柿子、盪藤蔓、學游泳等小遊戲。猴丸子在四季變換的猴山慢慢長大、交到朋友，劇情動畫一路演到成家。類似電子雞、寵物養成遊戲。">
+<meta name="theme-color" content="#ffb88a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="有你的地方">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{color-scheme:light;--ink:#4a2f22;--soft:#fff8ef;--accent:#ff7a59;--pink:#ff8fb1;--leaf:#6cbf5a;--line:#f0d9c2;
+  --f:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffd9b8;color:var(--ink);font:16px/1.5 var(--f)}
+body{display:flex;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#fff;box-shadow:0 0 60px rgba(120,60,20,.2)}
+/* 頂部 */
+#top{position:absolute;z-index:5;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;pointer-events:none}
+.row1{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.chip{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.06);white-space:nowrap}
+.chip.name{font-size:17px}
+.sp{flex:1}
+.iconbtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.iconbtn svg{width:24px;height:24px}
+#btnMute .off{display:none}#btnMute.muted .off{display:inline}#btnMute.muted .on{display:none}
+#volPop{pointer-events:auto;position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 60px);z-index:8;background:#fff;border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#volPop[hidden]{display:none}
+#volPop input{width:140px;accent-color:#ff8a1f}
+#volPop .btn{padding:6px 12px;font-size:14px}
+#volNum{min-width:2.4em;text-align:right;font-weight:800;color:#4a2f22}
+#stats{margin-top:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:rgba(255,255,255,.88);border-radius:16px;padding:8px 10px;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.st{font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:3px}
+.st b{display:flex;justify-content:space-between}
+.bar{height:9px;border-radius:9px;background:#f3e6d8;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.st.low b{color:#d9453f}
+#meta{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+#meta .chip{font-size:13px;font-weight:600}
+/* 場景 */
+#scene{position:relative;flex:1;overflow:hidden;touch-action:none}
+#scene .bg,#scene .bg svg{position:absolute;inset:0;width:100%;height:100%}
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.particles i,.st-fx i{position:absolute;top:-30px;width:18px;height:18px;animation:fall 7s linear infinite}
+.particles i svg,.st-fx i svg{width:100%;height:100%}
+.st-fx i.up{top:auto;bottom:-30px;width:26px;height:26px;animation-name:rise}
+.st-fx i.fast{width:14px;height:26px}
+@keyframes fall{to{transform:translate(40px,110vh) rotate(360deg)}}
+@keyframes rise{0%{opacity:0}10%{opacity:1}to{transform:translate(-20px,-105vh) scale(1.3);opacity:0}}
+.firefly{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff6a0;box-shadow:0 0 10px 4px #fff39a;animation:fly 6s ease-in-out infinite alternate}
+@keyframes fly{to{transform:translate(40px,-60px)}}
+#pet{position:absolute;left:50%;bottom:13%;width:min(62%,300px);aspect-ratio:230/270;transform:translateX(-50%);z-index:2;touch-action:none;cursor:grab}
+#pet .pin{position:absolute;inset:0;transform-origin:50% 90%;animation:breathe 3s ease-in-out infinite}
+#pet svg,#pet img,.actor svg,.actor img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+#pet{transition:transform .5s}#pet.clingy{transform:translateX(-50%) translateY(4%) scale(1.12)}
+#pet.flip .pin>img,#pet.flip .pin>svg{transform:scaleX(-1)}
+#pet .pin.squat{animation:squat 2.6s ease-in-out!important}
+@keyframes squat{15%,85%{transform:translateY(9%) scale(1.06,.8)}}
+#pet .pin.bigjump{animation:bigjump .9s ease-out 2!important}
+@keyframes bigjump{0%{transform:none}15%{transform:translateY(4%) scale(1.08,.88)}45%{transform:translateY(-32%) scale(.95,1.08)}75%{transform:translateY(0) scale(1.06,.92)}100%{transform:none}}
+#pet .pin.climbing{animation:climb .45s ease-in-out infinite!important}
+@keyframes climb{0%,100%{transform:rotate(-6deg) translateX(-3%)}50%{transform:rotate(6deg) translateX(3%)}}
+#pet .pin.lookaround{animation:lookaround 2.4s ease-in-out!important}
+@keyframes lookaround{25%{transform:rotate(-5deg)}60%{transform:rotate(5deg)}}
+#pet.walking .pin{animation:walkbob .28s ease-in-out infinite}
+@keyframes walkbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5%)}}
+.walker{position:relative;width:100%;height:100%}
+.walker img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.walker .wb{clip-path:polygon(0 0,100% 0,100% 100%,var(--hi) 100%,var(--hi) var(--hip),var(--lo) var(--hip),var(--lo) 100%,0 100%)}
+.walker .wl{clip-path:polygon(var(--lo) var(--hip2),50% var(--hip2),50% 100%,var(--lo) 100%);transform-origin:var(--lc) var(--hip);animation:legA .56s ease-in-out infinite}
+.walker .wr{clip-path:polygon(50% var(--hip2),var(--hi) var(--hip2),var(--hi) 100%,50% 100%);transform-origin:var(--rc) var(--hip);animation:legA .56s ease-in-out infinite reverse}
+@keyframes legA{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-13deg)}}
+#pet.flip .walker{transform:scaleX(-1)}
+#pet.lying .grimeL,#pet.lying .dirtL{display:none}
+.walker.frames .f1{animation:frameA .56s steps(1) infinite}
+.walker.frames .f2{animation:frameB .56s steps(1) infinite}
+@keyframes frameA{0%{opacity:1}50%{opacity:0}}
+@keyframes frameB{0%{opacity:0}50%{opacity:1}}
+#pet.tired .pin{animation-duration:6s;filter:saturate(.8)}
+@keyframes breathe{50%{transform:scale(1.02,.98)}}
+.hop{animation:hop .5s ease-out!important}
+@keyframes hop{30%{transform:translateY(-14%)}60%{transform:translateY(0)}80%{transform:translateY(-4%)}}
+.shake{animation:shake .6s!important}
+@keyframes shake{20%{transform:rotate(-12deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-10deg)}80%{transform:rotate(8deg)}}
+.tremble{animation:tremble .12s linear infinite!important}
+@keyframes tremble{50%{transform:translateX(2px)}}
+.spin{animation:spin .7s!important}
+@keyframes spin{to{transform:rotate(360deg)}}
+.puffanim{animation:puffa .4s!important}
+@keyframes puffa{50%{transform:scale(1.08)}}
+.flyhug{animation:flyhug 1.4s cubic-bezier(.3,1.4,.5,1)!important}
+@keyframes flyhug{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-35%) scale(1.9)}70%{transform:translateY(-25%) scale(1.75) rotate(-3deg)}100%{transform:translateY(0) scale(1)}}
+.zzz{animation:zz 2s ease-in-out infinite}
+@keyframes zz{50%{transform:translate(4px,-6px);opacity:.5}}
+.chew{animation:chew .25s infinite alternate;transform-origin:center;transform-box:fill-box}
+@keyframes chew{to{transform:scaleY(.3)}}
+#say{position:absolute;z-index:4;left:50%;bottom:calc(13% + min(62%,300px)*1.15);transform:translateX(-50%);background:#fff;border-radius:18px;padding:8px 16px;font-weight:700;max-width:80%;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.08);opacity:0;transition:opacity .25s;pointer-events:none}
+#say.on{opacity:1}
+#pet .vbub{position:absolute;left:72%;top:8%;z-index:6;min-width:56px;height:56px;padding:0 6px;border-radius:28px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 3px 0 rgba(0,0,0,.12);animation:vbob 1s ease-in-out infinite;pointer-events:none}
+#pet .vbub small{font-size:20px;font-weight:900;color:#ff6f9a}
+@keyframes vbob{50%{translate:0 -8px}}
+#say:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+#ring{position:absolute;inset:-6%;pointer-events:none;opacity:0;transition:opacity .2s}
+#ring.on{opacity:1}
+#ring circle{fill:none;stroke:#ff8fb1;stroke-width:6;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.grimeL{position:absolute;inset:0;pointer-events:none}
+.grime{position:absolute;aspect-ratio:1;border-radius:45% 55% 50% 50%;background:radial-gradient(#6b4a2c 30%,#6b4a2c00 72%);opacity:.75}
+.grimeL svg.stink{height:auto}
+.stink{position:absolute;left:62%;top:2%;width:34%;animation:stink 2s ease-in-out infinite}
+@keyframes stink{50%{transform:translateY(-8px);opacity:.5}}
+.fly{position:absolute;left:20%;top:20%;width:8px;height:8px;border-radius:50%;background:#222;box-shadow:-5px -3px 0 -1px #cde,5px -3px 0 -1px #cde;animation:fly2 2.4s linear infinite}
+.fly.f2{left:70%;top:35%;animation-duration:3.1s;animation-direction:reverse}
+@keyframes fly2{25%{transform:translate(30px,-20px)}50%{transform:translate(50px,10px)}75%{transform:translate(10px,30px)}}
+#dock button.hint{background:#fff1c9}
+#dock button.hint:before{content:"";position:absolute;top:-22px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:14px solid #ff7a59;animation:hop 1s infinite}
+.dirt{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#7a5a3a,#7a5a3a00 70%);pointer-events:none}
+.bub{position:absolute;width:12%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#e4f6ff 40%,#bfe6ffaa 70%);border:1px solid #fff;pointer-events:none;animation:bub .3s ease-out}
+@keyframes bub{from{transform:scale(0)}}
+.floatfx{position:absolute;z-index:6;pointer-events:none;width:30px;height:30px;animation:floatup 1.2s ease-out forwards}
+.floatfx.txt{width:auto;height:auto;font-weight:800;color:#ff5d84;font-size:18px;white-space:nowrap;text-shadow:0 2px 0 #fff}
+@keyframes floatup{to{transform:translateY(-90px);opacity:0}}
+.friend{position:absolute;bottom:20%;width:calc(min(57%,277px) * var(--fk,1));transform:translateX(-50%);aspect-ratio:230/270;z-index:1;cursor:pointer;transition:left 1.4s ease-in-out}
+.friend.lovecall::after{content:"♥";position:absolute;left:50%;top:2%;transform:translateX(-50%);font-size:30px;color:#ff5c8a;text-shadow:0 2px 0 #fff;animation:lovecall 1.2s ease-in-out infinite;pointer-events:none}@keyframes lovecall{0%,100%{transform:translate(-50%,0) scale(1)}50%{transform:translate(-50%,-10px) scale(1.25)}}
+.friend.restL{transform:translateX(-28%)}.friend.restR{transform:translateX(-72%)}
+.invbtn{margin-top:8px;width:100%;border:0;border-radius:14px;padding:8px 6px;font:inherit;font-size:13px;font-weight:700;background:#ffe6d8;color:#c4552f;cursor:pointer}.invbtn.on{background:#7ccf6a;color:#fff}.invtag{margin-top:8px;font-size:13px;font-weight:700;color:#e0608a}
+.pic img,.pic svg,.friend img,.friend svg{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.friend .pin{width:100%;height:100%;animation:breathe 3.4s ease-in-out infinite}
+.friend.flip .pin>img,.friend.flip .pin>svg{transform:scaleX(-1)}
+.friend.tiny{}
+.friend.runin{animation:runin 1.2s ease-out}
+@keyframes runin{from{left:-30%}}
+#weather{z-index:3}
+.particles i.fast{width:14px;height:26px}
+.weather.rain{background:rgba(60,80,120,.12)}
+.flashfx{position:absolute;inset:0;z-index:8;background:#fff;pointer-events:none;animation:flash .8s forwards}
+.crow{position:absolute;z-index:4;top:18%;left:-25%;width:90px;pointer-events:none;animation:crow 5s linear forwards}
+.crow svg{width:100%;animation:flap .3s ease-in-out infinite alternate}
+.crow:has(.crowfr){width:130px;margin-top:-30px}
+.crowfr{position:relative;width:100%;aspect-ratio:1}.actor .crowfr{height:100%}
+.crowfr img{position:absolute;inset:0;width:100%;height:100%;animation:crowf .32s steps(1) infinite}
+.crowfr img.c2{animation-delay:-.16s}
+@keyframes crowf{0%{opacity:1}50%{opacity:0}}
+@keyframes crow{40%{transform:translate(60vw,12vh)}100%{transform:translate(160vw,-5vh)}}
+@keyframes flap{to{transform:scaleY(.6)}}
+.swingfx{animation:swingp 1.2s ease-in-out infinite alternate!important;transform-origin:50% -60%!important}
+@keyframes swingp{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+#shelter{position:absolute;z-index:1;width:110px;height:80px;margin:-40px 0 0 -55px;border:4px dashed #fff;border-radius:50%;display:grid;place-items:center;pointer-events:none;animation:puffa 1.2s infinite;background:rgba(255,255,255,.15)}
+#shelter span{background:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;margin-top:-80px;margin-left:50px;white-space:nowrap}
+#shelter.near{border-color:#ffd34d;background:rgba(255,211,77,.35)}
+#gift{position:absolute;z-index:3;right:10%;bottom:12%;width:64px;height:64px;display:none}
+#gift.on{display:block;animation:hop 1.2s infinite}
+#gift svg{width:100%;height:100%}
+/* 餵食托盤 */
+#tray{position:absolute;z-index:7;left:8px;right:8px;bottom:8px;background:rgba(255,248,239,.96);border-radius:22px;padding:10px;display:none;gap:8px;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+#tray.on{display:flex}
+#tray .foods{display:flex;gap:6px;flex:1;overflow-x:auto}
+.food{flex:none;width:62px;text-align:center;font-size:12px;font-weight:700;touch-action:none;cursor:grab;border-radius:14px;padding:4px 0;background:#fff}
+.food svg,.food img{width:46px;height:46px;display:block;margin:0 auto;pointer-events:none}
+.drag{position:fixed;z-index:50;width:64px;height:64px;pointer-events:none;transform:translate(-50%,-50%) scale(1.15)}
+.drag svg,.drag img{width:100%;height:100%}
+.close{flex:none;width:44px;height:44px;border-radius:50%;background:#ffe2d4;font-weight:800;font-size:20px}
+#bathbar{position:absolute;z-index:7;left:8px;right:8px;bottom:8px;background:rgba(240,250,255,.96);border-radius:22px;padding:10px 12px;display:none;align-items:center;gap:10px;font-weight:700}
+#bathbar.on{display:flex}
+#bathbar .msg{flex:1;font-size:14px}
+.btn{background:var(--accent);color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;min-height:44px;box-shadow:0 3px 0 #d95a3c}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:0 3px 0 #ead6c2}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.shower{position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(100deg,transparent 0 14px,rgba(140,200,255,.5) 14px 16px);animation:shower .6s linear 3}
+@keyframes shower{from{background-position:0 -60px}to{background-position:0 60px}}
+/* 底部 */
+#dock{position:relative;z-index:6;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);background:#fff8ef;border-top:3px solid var(--line)}
+#dock button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:800;padding:4px 0;border-radius:14px;min-height:56px}
+#dock button svg{width:30px;height:30px}
+#dock button:active{background:#ffe9d6}
+#dock button{position:relative}#dock button.alert svg{animation:puffa 1.2s infinite}#dock button.alert:after{content:"";position:absolute;top:2px;right:22%;width:11px;height:11px;border-radius:50%;background:#ff4d5e;border:2px solid #fff}
+/* 面板 */
+.panel{position:absolute;inset:0;z-index:20;background:rgba(74,47,34,.45);display:flex;align-items:flex-end;justify-content:center}
+.panel[hidden]{display:none}
+.sheet{width:100%;max-height:86%;overflow:auto;background:var(--soft);border-radius:26px 26px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
+.sheet h2{margin:0 0 4px;font-size:24px;line-height:1.2}
+.sheet .sub{margin:0 0 12px;font-size:14px;opacity:.75}
+.sheet-head{display:flex;align-items:flex-start;gap:8px}
+.sheet-head>div{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.card{background:#fff;border-radius:18px;padding:10px;text-align:center;border:2px solid var(--line)}
+.card .pic{width:90px;height:105px;margin:0 auto}
+.card.lock .pic{filter:brightness(0) opacity(.18)}
+.card h3{margin:4px 0 2px;font-size:17px}
+.card p{margin:0;font-size:13px;opacity:.8}
+.lovebar{height:16px;border-radius:9px;background:#ffe0e8;overflow:hidden}.lovebar i{display:block;height:100%;background:linear-gradient(90deg,#ff9ec2,#ff4f73);border-radius:9px;transition:width .6s}
+#giftRow .food{cursor:pointer}
+.gamebtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border-radius:18px;padding:12px;border:2px solid var(--line);margin-bottom:10px}
+.gamebtn svg{width:54px;height:54px;flex:none}
+.gamebtn b{font-size:18px;display:block}
+.gamebtn span{font-size:13px;opacity:.75}
+.album{display:flex;flex-direction:column;gap:8px}
+.album button{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;font-weight:700;display:flex;justify-content:space-between}
+.album button:disabled{opacity:.45;cursor:default}
+.set{display:flex;flex-direction:column;gap:10px}
+.set label,.setrow{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:10px 14px;font-weight:700;min-height:48px;gap:10px}
+.set select{font:inherit;font-size:16px;padding:6px;border-radius:10px;border:2px solid var(--line);background:#fff}
+.set input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
+.set h3{margin:10px 0 0;font-size:16px}
+.set .dev{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:13px;opacity:.75;margin:4px 2px}
+/* 小遊戲 */
+#game{position:absolute;inset:0;z-index:25;background:#000;display:flex;flex-direction:column}
+#game[hidden]{display:none}
+#game canvas{flex:1;width:100%;min-height:0;object-fit:contain;touch-action:none;background:#bfe9ff}
+.g-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#fff8ef}
+.g-hud{flex:1;font-weight:800}
+.g-hint{background:#fff8ef;padding:6px 12px calc(env(safe-area-inset-bottom) + 8px);font-size:14px;font-weight:600;text-align:center}
+/* 劇情 */
+#story{position:absolute;inset:0;z-index:30;background:#000;overflow:hidden}
+#story[hidden]{display:none}
+.st-world{position:absolute;inset:0;isolation:isolate;transition:transform 1.4s ease-in-out}
+.st-world.snap,.st-cast.snap .actor{transition:none!important}
+.st-world.shake{animation:camshake .5s}
+@keyframes camshake{20%{translate:-8px 4px}40%{translate:7px -5px}60%{translate:-5px 3px}80%{translate:4px -2px}}
+.st-bg,.st-bg svg,.st-bg .layer{position:absolute;inset:0;width:100%;height:100%}
+.st-bg .layer.in{animation:bgin .9s ease forwards;opacity:0}
+@keyframes bgin{to{opacity:1}}
+.st-cast{position:absolute;left:0;right:0;bottom:24%;height:40%}
+.actor{position:absolute;bottom:var(--y,0%);width:calc(34% * var(--k,1));max-width:calc(220px * var(--k,1));translate:-50% 0;transition:left var(--dur,1.2s) ease-in-out,bottom var(--dur,1.2s) ease-in-out,width .8s,max-width .8s,opacity .6s}
+.actor.obj{aspect-ratio:1}.actor.obj[data-id^="_vine"]{aspect-ratio:1/8}.actor.obj[data-id^="_stream"]{aspect-ratio:100/80}.actor.obj[data-id^="_log"]{aspect-ratio:100/24}
+.actor.gone{opacity:0}
+.actor .an,.actor .bob,.actor .inner{position:relative}
+.actor.obj .an,.actor.obj .bob,.actor.obj .inner{position:absolute;inset:0}
+.actor.moving .bob{animation:walkbob .36s ease-in-out infinite}
+.actor .inner.flip{transform:scaleX(-1)}
+.actor .inner>img,.actor .inner>svg{width:100%;height:auto;display:block;aspect-ratio:230/270}
+.actor.obj .inner>img,.actor.obj .inner>svg{height:100%}
+.actor .flap{animation:flap .3s ease-in-out infinite alternate}
+.actor .decor{position:absolute;inset:0;pointer-events:none}
+.actor .hat{position:absolute;left:50%;width:30%;translate:-50% -45%}
+.actor .hat.veil{width:40%;translate:-50% 0}
+.actor .hat.sakura{width:13%;left:62%}
+.actor .hat svg,.actor .prop svg,.actor .prop img,.actor .hat img{width:100%;height:auto;display:block}
+.actor .prop{position:absolute;left:66%;width:20%;translate:-50% -50%}
+.actor .prop.l{left:34%}
+.actor .emo{position:absolute;left:62%;font-size:clamp(22px,7vw,34px);font-weight:900;color:#ff5c8a;text-shadow:0 2px 0 #fff,0 0 6px #fff;line-height:1}
+.actor .emo.pop{animation:emopop .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes emopop{from{transform:scale(0) translateY(10px)}}
+.an.bigjump{animation:bigjump .9s ease-out}
+.an.bounce{animation:hop .55s ease-out infinite}
+.an.dance{animation:dance .8s ease-in-out infinite}
+@keyframes dance{25%{transform:rotate(-8deg) translateY(-6%)}50%{transform:none}75%{transform:rotate(8deg) translateY(-6%)}}
+.an.nod{animation:nod .6s ease-in-out 2}
+@keyframes nod{50%{transform:translateY(4%) scaleY(.96)}}
+.an.bow{animation:bow 1.6s ease-in-out}
+@keyframes bow{30%,70%{transform:rotate(14deg) translateY(6%)}}
+.an.sway{animation:lookaround 1.6s ease-in-out infinite}
+.an.climbing{animation:climb .5s ease-in-out infinite}
+.an.roll{animation:spin .6s linear infinite}
+.an.float{animation:vbob 1.4s ease-in-out infinite}
+.an.shiver{animation:tremble .08s linear infinite}
+.st-veil{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .9s ease;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800;letter-spacing:2px;text-align:center;padding:24px;white-space:pre-line}
+.st-veil.black{background:#120c08}.st-veil.white{background:#fff}
+.st-veil.on{opacity:1;transition:none}
+.st-veil.card{transition:opacity .5s}
+.tint{position:absolute;inset:0}
+.tint.sunset{background:linear-gradient(#ff9a5a55,#ff6f4a33 60%,#5a2a5a22)}
+.tint.dusk{background:#2a1f4a55}
+.tint.storm{background:#1c2236aa}
+.spk{position:absolute;width:10px;height:10px;background:radial-gradient(circle,#fff 20%,#ffe27a 40%,transparent 70%);animation:twinkle 1.6s ease-in-out infinite;opacity:0}
+@keyframes twinkle{50%{opacity:1;transform:scale(1.8)}}
+.st-fx,.st-fx-add{position:absolute;inset:0;pointer-events:none}
+.fw{position:absolute;width:150px;height:150px;margin:-75px;border-radius:50%;background:radial-gradient(circle,transparent 30%,var(--c) 32%,transparent 36%,transparent 48%,var(--c) 50%,transparent 54%,transparent 64%,var(--c) 66%,transparent 70%);animation:fw 2.2s ease-out infinite;opacity:0}
+@keyframes fw{0%{transform:scale(.1);opacity:1}70%{opacity:1}100%{transform:scale(1.2);opacity:0}}
+.flash{position:absolute;inset:0;background:#fff;animation:flash .6s forwards}
+@keyframes flash{to{opacity:0}}
+.st-title{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;background:rgba(255,255,255,.85);padding:4px 14px;border-radius:999px;font-weight:800;font-size:14px}
+.st-skip{position:absolute;top:calc(env(safe-area-inset-top) + 6px);right:10px;background:rgba(255,255,255,.85);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;min-height:40px}
+.st-box{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);min-height:22%;background:rgba(255,250,242,.97);border-radius:22px;padding:16px 18px 30px;border:3px solid #f2c9a5;cursor:pointer}
+.st-box.narr{background:rgba(60,40,30,.86);color:#fff;border-color:transparent}
+.st-name{position:absolute;top:-16px;left:18px;background:var(--accent);color:#fff;padding:2px 14px;border-radius:999px;font-weight:800}
+.st-text{font-size:18px;font-weight:600;white-space:pre-line;line-height:1.6}
+.st-hold{margin-top:10px;height:14px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}.st-hold i{display:block;height:100%;width:0;background:#ff8fb1;border-radius:9px}
+.st-next{position:absolute;right:16px;bottom:8px;font-size:13px;opacity:.6;animation:hop 1.2s infinite}
+/* 橫幅與開始畫面 */
+#banner{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(74,47,34,.5);padding:20px}
+#banner[hidden]{display:none}
+#banner .b{background:#fff8ef;border-radius:28px;padding:22px 20px;text-align:center;max-width:360px;width:100%;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+#banner h2{margin:6px 0;font-size:28px;line-height:1.2}
+#banner p{margin:0 0 14px;font-size:15px}
+#banner .pic{width:150px;height:170px;margin:0 auto}
+#start{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer}
+#start .bg{position:absolute;inset:0}
+#start .bg svg{width:100%;height:100%}
+#start .card2{position:relative;background:rgba(255,248,239,.93);border-radius:30px;padding:22px 26px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+#start h1{font-size:44px;line-height:1.05;margin:4px 0 6px;color:#e25a37;letter-spacing:2px}
+#start h1 .en{display:block;font-size:20px;letter-spacing:1px;color:#b0674a;font-weight:700;margin-bottom:4px;font-style:italic}
+#start .pic{width:210px;height:240px;margin:-20px auto 0}
+#start p{margin:6px 0 0;font-weight:700}
+.tap{animation:hop 1.6s infinite}
+.toast{position:absolute;z-index:45;left:50%;top:30%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:10px 18px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.1);animation:toast 2.4s forwards;pointer-events:none;white-space:nowrap}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="row1">
+      <span class="chip name" id="nameChip">猴丸子</span><span class="chip" id="stageChip">幼猴</span>
+      <span class="sp"></span>
+      <span class="chip" id="seasonChip">第1年・春</span>
+      <button class="iconbtn" id="btnMute" aria-label="背景音樂音量"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#4a2f22"/><g class="on" fill="none" stroke="#4a2f22" stroke-width="2.1" stroke-linecap="round"><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></g><g class="off" stroke="#d9534f" stroke-width="2.3" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg></button>
+      <button class="iconbtn" id="btnSet" aria-label="設定"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="#4a2f22" stroke-width="2.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#4a2f22" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="volPop" hidden><button class="btn sec" id="volMute">靜音</button><input type="range" id="volRange" min="0" max="100" step="1" aria-label="音量（音樂＋音效）"><span id="volNum"></span></div>
+    <div id="stats"></div>
+    <div id="meta"></div>
+  </div>
+  <div id="scene">
+    <div class="bg"></div>
+    <div class="particles"></div>
+    <div id="friendsLayer"></div>
+    <div id="weather" class="particles"></div>
+    <div id="pet"><div class="pin"></div><div class="grimeL"></div><div class="dirtL"></div><div class="bubL"></div><svg id="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="0 100"/></svg></div>
+    <div id="say"></div>
+    <button id="gift" aria-label="今日小禮物"><svg viewBox="0 0 100 100"><rect x="14" y="40" width="72" height="50" rx="6" fill="#ff8fb1"/><rect x="8" y="28" width="84" height="18" rx="5" fill="#ff6f9a"/><rect x="45" y="28" width="10" height="62" fill="#ffd34d"/><path d="M50 28 C30 8 18 22 34 28 M50 28 C70 8 82 22 66 28" stroke="#ffd34d" stroke-width="7" fill="none" stroke-linecap="round"/></svg></button>
+    <div id="tray"><div class="foods"></div><button class="close" data-close="tray" aria-label="收起">×</button></div>
+    <div id="bathbar"><span class="msg">用手指在猴丸子身上搓一搓，搓出泡泡！</span><button class="btn" id="btnRinse" hidden>沖水</button><button class="close" data-close="bath" aria-label="結束洗澡">×</button></div>
+  </div>
+  <nav id="dock">
+    <button id="dFeed"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="58" rx="33" ry="28" fill="#ff8a1f"/><path d="M34 36 L50 30 L66 36 L58 44 L50 38 L42 44Z" fill="#4d8b33"/></svg>餵食</button>
+    <button id="dBath"><svg viewBox="0 0 100 100"><circle cx="38" cy="58" r="24" fill="#bfe6ff" stroke="#7fc3ef" stroke-width="4"/><circle cx="66" cy="40" r="16" fill="#e4f6ff" stroke="#7fc3ef" stroke-width="4"/><circle cx="70" cy="72" r="10" fill="#e4f6ff" stroke="#7fc3ef" stroke-width="4"/></svg>洗澡</button>
+    <button id="dPlay"><svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="34" fill="#ffd34d"/><path d="M18 46 Q50 30 82 46 M22 70 Q50 56 78 70" stroke="#ff7a59" stroke-width="7" fill="none"/></svg>玩耍</button>
+    <button id="dSleep"><svg viewBox="0 0 100 100"><path d="M64 14 A38 38 0 1 0 86 62 A30 30 0 0 1 64 14Z" fill="#7d86e0"/><circle cx="74" cy="26" r="4" fill="#ffd34d"/></svg>睡覺</button>
+    <button id="dFriends"><svg viewBox="0 0 100 100"><path d="M50 84 C10 58 18 22 38 22 C46 22 50 30 50 30 C50 30 54 22 62 22 C82 22 90 58 50 84Z" fill="#ff6f86"/></svg>朋友</button>
+    <button id="dAlbum"><svg viewBox="0 0 100 100"><rect x="18" y="16" width="64" height="70" rx="8" fill="#6cbf5a"/><rect x="28" y="28" width="44" height="30" rx="4" fill="#fff"/><circle cx="42" cy="40" r="5" fill="#ffd34d"/><path d="M30 56 L46 44 L58 52 L70 42 V56Z" fill="#ff8fb1"/></svg>相簿</button>
+  </nav>
+
+  <div class="panel" id="pPlay" hidden><div class="sheet"><div class="sheet-head"><div><h2>一起玩</h2><p class="sub">玩小遊戲會讓牠更聰明、更勇敢。</p></div><button class="close" data-close="pPlay">×</button></div><div id="gameList"></div></div></div>
+  <div class="panel" id="pFriends" hidden><div class="sheet"><div class="sheet-head"><div><h2>猴山的朋友</h2><p class="sub" id="friendSub"></p></div><button class="close" data-close="pFriends">×</button></div><div class="cards" id="friendCards"></div></div></div>
+  <div class="panel" id="pAlbum" hidden><div class="sheet"><div class="sheet-head"><div><h2>回憶相簿</h2><p class="sub">看過的劇情都可以在這裡重看。</p></div><button class="close" data-close="pAlbum">×</button></div><div class="album" id="albumList"></div><h3 style="margin:16px 0 6px">收藏的小禮物</h3><p class="note" id="giftList"></p></div></div>
+  <div class="panel" id="pLove" hidden><div class="sheet"><div class="sheet-head"><div><h2>和一心的時光</h2><p class="sub" id="loveSub"></p></div><button class="close" data-close="pLove">×</button></div>
+    <div class="lovebar"><i id="loveFill"></i></div>
+    <div style="display:flex;gap:12px;align-items:center;margin:12px 0"><div class="pic" id="lovePic" style="width:96px;height:112px;flex:none"></div><p id="loveSay" style="margin:0;font-weight:700"></p></div>
+    <h3 style="margin:6px 0">送禮物</h3><div class="foods" id="giftRow" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <h3 style="margin:14px 0 6px">約會</h3><div class="album" id="dateList"></div>
+  </div></div>
+  <div class="panel" id="pTalk" hidden><div class="sheet"><div class="sheet-head"><div><h2>教牠說話</h2><p class="sub" id="talkSub"></p></div><button class="close" data-close="pTalk">×</button></div>
+    <div style="display:flex;gap:12px;align-items:center"><div class="pic" id="talkPic" style="width:110px;height:130px;flex:none"></div><div><div id="talkWord" style="font-size:40px;font-weight:800;line-height:1.1"></div><p id="talkSay" style="margin:6px 0 0;font-weight:700;font-size:18px"></p></div></div>
+    <div id="ownerRow" hidden style="margin-top:10px"><p class="note">你希望牠叫你什麼？</p><div style="display:flex;gap:10px"><button class="btn sec" data-owner="爸比" style="flex:1;font-size:20px">爸比</button><button class="btn sec" data-owner="媽咪" style="flex:1;font-size:20px">媽咪</button></div><p class="note" style="margin-top:10px">或是自己決定稱呼（例如：阿嬤、哥哥、姐姐）</p><div style="display:flex;gap:10px"><input id="ownerIn" maxlength="6" autocomplete="off" placeholder="最多 6 個字" style="flex:1;min-width:0;font:inherit;font-size:18px;font-weight:700;padding:10px 12px;border-radius:14px;border:3px solid var(--line);background:#fff"><button class="btn" id="btnOwnerIn" type="button">就叫這個</button></div></div>
+    <button class="btn" id="btnTalk" style="width:100%;margin-top:14px"></button>
+  </div></div>
+  <div class="panel" id="pQuiz" hidden><div class="sheet"><div class="sheet-head"><div><h2>猴山學校</h2><p class="sub" id="quizSub"></p></div><button class="close" data-close="pQuiz">×</button></div>
+    <div style="display:flex;gap:12px;align-items:center"><div class="pic" id="quizPic" style="width:90px;height:105px;flex:none"></div><p id="quizQ" style="margin:0;font-size:19px;font-weight:800"></p></div>
+    <div id="quizArt" style="display:flex;gap:4px;flex-wrap:wrap;margin:8px 0"></div>
+    <div class="album" id="quizOpts"></div>
+  </div></div>
+  <div class="panel" id="pSet" hidden><div class="sheet"><div class="sheet-head"><div><h2>設定</h2></div><button class="close" data-close="pSet">×</button></div>
+    <div class="set">
+      <div class="setrow">名字和稱呼 <button class="btn sec" id="btnRename">修改</button></div>
+      <label>背景音樂 <input type="checkbox" id="sMusic" checked></label>
+      <label>音量 <input type="range" id="sVol" min="0" max="100" step="1" style="width:55%"></label>
+      <label>音效 <input type="checkbox" id="sSfx" checked></label>
+      <div class="setrow" id="installRow" hidden>安裝成桌面 App <button class="btn" id="btnInstall">安裝</button></div>
+      <p class="note">手機：用瀏覽器開啟後選「加入主畫面」。<br>存檔會自動保存在這台裝置上；登入 Claude 時也會同步到雲端。</p>
+      <h3>開發者選項（測試用）</h3>
+      <label>成長速度 <select id="sSpeed"><option value="1">正常（1 週＝1 季）</option><option value="7">快（1 天＝1 季）</option><option value="168">很快（1 小時＝1 季）</option><option value="10080">超快（1 分鐘＝1 季）</option></select></label>
+      <div class="dev">
+        <button class="btn sec" id="devSeason">跳到下一季</button>
+        <button class="btn sec" id="devFill">數值補滿</button>
+        <button class="btn sec" id="devLove">關愛 +200</button>
+        <button class="btn sec" id="devDrop">數值變低</button>
+        <button class="btn sec" id="devSick">讓牠生病</button>
+        <button class="btn sec" id="devBully">觸發欺負</button>
+        <button class="btn sec" id="devRain">下雨</button>
+        <button class="btn sec" id="devThunder">打雷</button>
+        <button class="btn sec" id="devAway">模擬離開 8 小時</button>
+        <button class="btn sec" id="devStories">試看所有劇情</button>
+      </div>
+      <div class="setrow">試聽音效 <select id="sfxPick"></select> <button class="btn sec" id="sfxPlay">播放</button></div>
+      <p class="note" id="devInfo"></p>
+      <button class="btn sec" id="btnReset" style="align-self:flex-start">重新開始遊戲</button>
+    </div>
+  </div></div>
+
+  <div class="panel" id="pName" hidden style="align-items:center"><form class="sheet" id="nameForm" style="border-radius:26px;margin:16px;width:auto;max-width:400px"><div class="sheet-head"><div><h2>替牠取個名字</h2><p class="sub">最多 8 個字。之後在設定裡也能改。</p></div><button type="button" class="close" data-close="pName">×</button></div><input id="nameIn" maxlength="8" autocomplete="off" style="width:100%;font:inherit;font-size:20px;font-weight:700;padding:12px 14px;border-radius:14px;border:3px solid var(--line);background:#fff;margin-bottom:14px"><div id="ownerSetRow" hidden style="margin-bottom:14px"><p class="note" style="margin-bottom:6px">牠怎麼叫你？（爸比、媽咪或其他稱呼，最多 6 個字）</p><input id="ownerSet" maxlength="6" autocomplete="off" placeholder="還沒教牠叫你" style="width:100%;font:inherit;font-size:18px;font-weight:700;padding:10px 12px;border-radius:14px;border:3px solid var(--line);background:#fff"></div><button class="btn" type="submit" style="width:100%">就這樣決定！</button></form></div>
+  <div id="game" hidden><div class="g-top"><span class="g-hud"></span><button class="btn sec" id="gQuit">結束</button></div><canvas></canvas><div class="g-hint"></div></div>
+  <div id="story" hidden><div class="st-world"><div class="st-bg"></div><div class="st-cast"></div></div><div class="st-fx"></div><div class="st-veil"></div><span class="st-title"></span><button class="st-skip">跳過</button><div class="st-box"><span class="st-name"></span><div class="st-text"></div><div class="st-hold" hidden><i></i></div><span class="st-next">點一下繼續 ▸</span></div></div>
+  <div id="banner" hidden><div class="b"><div class="pic"></div><h2></h2><p></p><div class="bbtns"></div></div></div>
+  <div id="start"><div class="bg"></div><div class="card2"><div class="pic"></div><h1><small class="en">A Place to Belong</small>有你的地方</h1><p class="tap">點一下開始</p></div></div>
+</div>
+<script src="js/art.js?v=20261221zc"></script>
+<script src="js/scene.js?v=20261221zc"></script>
+<script src="js/audio.js?v=20261221zc"></script>
+<script src="js/story.js?v=20261221zc"></script>
+<script src="js/games.js?v=20261221zc"></script>
+<script src="js/main.js?v=20261221zc"></script>
+<script src="js/pwa.js?v=20261221zc"></script>
+</body>
+</html>
