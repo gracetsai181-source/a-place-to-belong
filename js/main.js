@@ -1170,6 +1170,7 @@ function openSet() {
   musicUI(); $('#sSfx').checked = S.set.sfx; $('#sSpeed').value = String(S.set.speed || 1);
   $('#devInfo').textContent = `目前：出生後 ${seasonsF().toFixed(2)} 季（${STAGE_NAME[stage()]}），聰明 ${Math.round(S.smart)}，關愛 ${Math.round(S.love)}`;
   $('#devBox').hidden = localStorage.getItem('hmz-dev') !== '1';   // 開發者選項預設藏起來
+  $('#devPassRow').hidden = true; devPassCode().then((c) => { $('#devPassRow').hidden = !!c; });   // 還沒設密碼時顯示「設定密碼」
   $('#pSet').hidden = false;
 }
 // 連點「設定」標題 7 下：開啟／關閉開發者選項（只記在這台裝置）
@@ -1194,6 +1195,20 @@ function devSet(on) {
   $('#devBox').hidden = !on;
   toast(on ? '開發者選項已開啟' : '開發者選項已關閉');
 }
+async function devSetupPass() {
+  const p1 = prompt('設定開發者密碼（英文或數字，至少 4 個字）');
+  if (p1 == null) return;
+  if (p1.length < 4) return toast('密碼太短了');
+  const p2 = prompt('再輸入一次密碼確認');
+  if (p2 !== p1) return toast('兩次輸入的密碼不一樣');
+  const h = await devHash(p1);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([h + '\n'], { type: 'text/plain' }));
+  a.download = 'devpass.txt'; document.body.appendChild(a); a.click(); a.remove();
+  devSet(true);
+  alert('已下載 devpass.txt（在「下載」資料夾）。\n把它放進網站資料夾（和 index.html 同一層），用 GitHub Desktop 上傳後，密碼就會生效。');
+}
+$('#btnDevPass').onclick = () => devSetupPass();
 $('#setTitle').addEventListener('click', async () => {
   devTaps = Date.now() - devTapT < 800 ? devTaps + 1 : 1; devTapT = Date.now();
   if (devTaps < 7) return;
@@ -1208,17 +1223,7 @@ $('#setTitle').addEventListener('click', async () => {
   }
   // 還沒有設定密碼
   if (!confirm('還沒有設定開發者密碼。\n要現在設定嗎？\n（按「取消」只在這台裝置打開，不設密碼）')) return devSet(true);
-  const p1 = prompt('設定開發者密碼（英文或數字，至少 4 個字）');
-  if (p1 == null) return;
-  if (p1.length < 4) return toast('密碼太短了');
-  const p2 = prompt('再輸入一次密碼確認');
-  if (p2 !== p1) return toast('兩次輸入的密碼不一樣');
-  const h = await devHash(p1);
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([h + '\n'], { type: 'text/plain' }));
-  a.download = 'devpass.txt'; document.body.appendChild(a); a.click(); a.remove();
-  devSet(true);
-  alert('已下載 devpass.txt。\n把它放進網站資料夾（和 index.html 同一層），用 GitHub Desktop 上傳後，密碼就會生效。');
+  devSetupPass();
 });
 $('#sMusic').onchange = (e) => { setMusicOn(e.target.checked); };
 $('#sVol').oninput = (e) => { setVol(Number(e.target.value)); };
