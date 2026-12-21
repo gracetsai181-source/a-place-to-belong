@@ -1173,15 +1173,52 @@ function openSet() {
   $('#pSet').hidden = false;
 }
 // 連點「設定」標題 7 下：開啟／關閉開發者選項（只記在這台裝置）
+// 密碼：網站上有 devpass.txt（裡面是密碼的 SHA-256 代碼）時要輸入密碼才能打開；
+// 沒有這個檔時，連點 7 下可以設定密碼並下載 devpass.txt，放進網站資料夾上傳後就生效。
 let devTaps = 0, devTapT = 0;
-$('#setTitle').addEventListener('click', () => {
-  devTaps = Date.now() - devTapT < 800 ? devTaps + 1 : 1; devTapT = Date.now();
-  if (devTaps < 7) return;
-  devTaps = 0;
-  const on = localStorage.getItem('hmz-dev') !== '1';
+async function devHash(pw) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hmz-dev:' + pw));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+async function devPassCode() {
+  try {
+    const r = await fetch('devpass.txt?t=' + Date.now(), { cache: 'no-store' });
+    const t = r.ok ? (await r.text()).trim() : '';
+    const code = /^[0-9a-f]{64}$/.test(t) ? t : '';
+    localStorage.setItem('hmz-devpass', code);
+    return code;
+  } catch (e) { return localStorage.getItem('hmz-devpass') || ''; }   // 離線時用上次看到的
+}
+function devSet(on) {
   localStorage.setItem('hmz-dev', on ? '1' : '0');
   $('#devBox').hidden = !on;
   toast(on ? '開發者選項已開啟' : '開發者選項已關閉');
+}
+$('#setTitle').addEventListener('click', async () => {
+  devTaps = Date.now() - devTapT < 800 ? devTaps + 1 : 1; devTapT = Date.now();
+  if (devTaps < 7) return;
+  devTaps = 0;
+  if (localStorage.getItem('hmz-dev') === '1') return devSet(false);   // 關閉不用密碼
+  const code = await devPassCode();
+  if (code) {
+    const pw = prompt('請輸入開發者密碼');
+    if (pw == null) return;
+    if (await devHash(pw) === code) devSet(true); else toast('密碼不對');
+    return;
+  }
+  // 還沒有設定密碼
+  if (!confirm('還沒有設定開發者密碼。\n要現在設定嗎？\n（按「取消」只在這台裝置打開，不設密碼）')) return devSet(true);
+  const p1 = prompt('設定開發者密碼（英文或數字，至少 4 個字）');
+  if (p1 == null) return;
+  if (p1.length < 4) return toast('密碼太短了');
+  const p2 = prompt('再輸入一次密碼確認');
+  if (p2 !== p1) return toast('兩次輸入的密碼不一樣');
+  const h = await devHash(p1);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([h + '\n'], { type: 'text/plain' }));
+  a.download = 'devpass.txt'; document.body.appendChild(a); a.click(); a.remove();
+  devSet(true);
+  alert('已下載 devpass.txt。\n把它放進網站資料夾（和 index.html 同一層），用 GitHub Desktop 上傳後，密碼就會生效。');
 });
 $('#sMusic').onchange = (e) => { setMusicOn(e.target.checked); };
 $('#sVol').oninput = (e) => { setVol(Number(e.target.value)); };
